@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 2027</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#08051b;color:white;overflow-x:hidden;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+#stars{position:fixed;inset:0;pointer-events:none;background:radial-gradient(white 1px,transparent 1px),radial-gradient(#bdaaff 1px,transparent 1px);background-size:75px 75px,110px 110px;opacity:.35;z-index:0}
+#lights{position:fixed;top:0;left:0;width:100%;display:flex;justify-content:space-around;z-index:20;pointer-events:none}
+.bulb{width:10px;height:15px;border-radius:50%;background:#ffdc69;box-shadow:0 0 14px 5px #ffcf65;animation:blink 1.5s infinite alternate}
+.bulb:nth-child(2n){background:#ff68c5;box-shadow:0 0 14px #ff68c5}
+.bulb:nth-child(3n){background:#67eaff;box-shadow:0 0 14px #67eaff}
+@keyframes blink{to{opacity:.3;transform:scale(.7)}}
+.scene{display:none;position:relative;z-index:2;min-height:100vh;width:100%;padding:95px 20px 45px;text-align:center;align-items:center;justify-content:center;flex-direction:column}
+.scene.active{display:flex}
+h1{font-size:clamp(2rem,8vw,4.5rem);color:#ffe58c;text-shadow:0 0 12px #ffb82e,0 0 30px #ff8b36;margin-bottom:25px}
+h2{font-size:clamp(1.5rem,5vw,2.5rem);color:#ffd8f2;margin-bottom:20px}
+p{font-size:clamp(1rem,3.5vw,1.3rem);line-height:1.8;max-width:650px;margin:12px auto;color:#f4eaff}
+.type{visibility:hidden;white-space:pre-wrap}
+.type.typing{visibility:visible}
+.next{margin-top:30px;padding:13px 30px;border:1px solid #ffe49b;border-radius:30px;background:linear-gradient(135deg,#ffb84d,#ed65b8);color:#210d2b;font-size:1rem;font-weight:bold;box-shadow:0 0 20px #ed65b8}
+.glow{animation:glow 2s infinite alternate}
+@keyframes glow{to{text-shadow:0 0 25px #fff,0 0 45px #ff79ca}}
+
+/* Curtain */
+#intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#300b4a,#8d174e,#210b42)}
+#count{position:absolute;z-index:102;font-size:clamp(5rem,20vw,10rem);color:#fff0a5;text-shadow:0 0 30px #fff,0 0 65px #ff5ecb}
+#curtain{position:absolute;inset:0;z-index:101;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 12px,transparent 12px 28px),linear-gradient(90deg,#4d0639,#a20e59,#51063d);box-shadow:inset 0 0 90px #180018}
+#curtain:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:22px;background:linear-gradient(#e8a0c5,#5b123c)}
+#curtain.open{animation:curtainUp 2.6s forwards}
+@keyframes curtainUp{to{transform:translateY(-110%)}}
+
+/* Year */
+.year{font-size:clamp(5rem,22vw,11rem);font-weight:bold;color:#ffe99a;text-shadow:0 0 25px #ffb33f,0 0 55px #f35bbd;display:flex;justify-content:center;align-items:center;margin:20px 0}
+.year-slot{position:relative;display:inline-block;width:.64em;height:1.1em;overflow:hidden}
+#six,#seven{position:absolute;left:0;top:0;width:100%;display:block;text-align:center}
+#seven{transform:translateY(120%);opacity:0}
+.year.changed #six{animation:sixUp 1.1s forwards}
+.year.changed #seven{animation:sevenUp 1.1s .55s forwards}
+@keyframes sixUp{to{transform:translateY(-130%);opacity:0}}
+@keyframes sevenUp{to{transform:translateY(0);opacity:1}}
+
+/* Fireworks */
+#fireworks{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.spark{position:absolute;width:5px;height:5px;border-radius:50%;animation:burst 1.2s ease-out forwards;box-shadow:0 0 12px currentColor}
+@keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+
+/* Mobile chat */
+.phone{width:min(370px,92vw);height:490px;border:7px solid #25243b;border-radius:38px;background:#111b2a;box-shadow:0 0 30px #9b5bdb;padding:12px;display:flex;flex-direction:column;overflow:hidden}
+.phone-top{padding:12px;background:#202f42;border-radius:20px 20px 8px 8px;display:flex;align-items:center;gap:10px;text-align:left}
+.avatar{width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#ff9bd2,#8e8bff);display:grid;place-items:center;color:#241334;font-weight:bold}
+.phone-name{font-family:Arial,sans-serif;font-weight:bold}
+.phone-status{font:11px Arial;color:#a8e8be;margin-top:3px}
+.chat-area{flex:1;padding:18px 8px;display:flex;flex-direction:column;gap:15px;background:#121d2b}
+.chat-bubble{max-width:85%;align-self:flex-start;background:#293b52;color:white;padding:12px 14px;border-radius:5px 17px 17px 17px;text-align:left;font:15px/1.5 Arial,sans-serif;opacity:0;transform:translateY(15px)}
+.chat-bubble.show{animation:messageIn .6s forwards}
+@keyframes messageIn{to{opacity:1;transform:translateY(0)}}
+.chat-time{display:block;text-align:right;font-size:10px;color:#b5c5d8;margin-top:5px}
+.phone-bottom{background:#202f42;padding:10px;border-radius:8px 8px 20px 20px;color:#b9c5d4;font:13px Arial}
+
+/* Scratch card */
+.scratch-wrap{position:relative;width:min(330px,90vw);height:210px;margin:25px auto;border-radius:18px;overflow:hidden;box-shadow:0 0 25px #e5a2ff}
+.scratch-message{position:absolute;inset:0;background:linear-gradient(135deg,#fff0a6,#ff9ed5);color:#40164d;display:flex;align-items:center;justify-content:center;padding:25px;font-size:1.1rem;line-height:1.7}
+#scratch{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+/* Dua boxes */
+.dua-box{width:min(570px,92vw);min-height:125px;margin:18px auto;padding:25px 18px;position:relative;display:flex;align-items:center;justify-content:center;border-radius:18px}
+.dua-box svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dua-box rect{fill:rgba(255,255,255,.035);stroke:#ffd9a0;stroke-width:2.2;stroke-dasharray:1500;stroke-dashoffset:1500}
+.dua-box.draw rect{animation:drawLine 2.2s forwards}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.dua-text{position:relative;z-index:1;font-size:1.1rem;line-height:1.8;color:#fff0b9;max-width:480px;visibility:hidden}
+.dua-text.typing{visibility:visible}
+
+/* Letter */
+.letter{max-width:650px;width:100%;padding:30px 24px;background:linear-gradient(145deg,#fff0d4,#f7c4df);color:#4a1942;border-radius:8px;box-shadow:0 0 35px #ff9bd2;transform:rotate(-1deg)}
+.letter p{color:#4a1942}
+
+/* Turtle-style heart */
+.heart-area{width:min(350px,85vw);margin:30px auto;opacity:0;filter:drop-shadow(0 0 7px #ff36b9) drop-shadow(0 0 18px #ff36b9)}
+.heart-area.show{animation:heartAppear 1s forwards}
+@keyframes heartAppear{to{opacity:1}}
+.heart-svg{width:100%;overflow:visible}
+.heart-outline{
+ fill:none;stroke:#ff50c8;stroke-width:3.5;
+ stroke-linecap:round;stroke-linejoin:round;
+ stroke-dasharray:1000;stroke-dashoffset:1000;
+}
+.heart-area.show .heart-outline{animation:turtleDraw 5s linear forwards}
+@keyframes turtleDraw{to{stroke-dashoffset:0}}
+.heart-fill{fill:#ff38b8;opacity:0}
+.heart-area.show .heart-fill{animation:fillHeart 1.5s 4.7s forwards}
+@keyframes fillHeart{to{opacity:.24}}
+.heart-shine{fill:none;stroke:#ffb5e8;stroke-width:1.2;opacity:0}
+.heart-area.show .heart-shine{animation:shine 1.5s 5s forwards}
+@keyframes shine{to{opacity:.8}}
+
+@media(max-width:500px){
+ .scene{padding-top:85px}
+ .phone{height:455px}
+ .dua-box{min-height:145px;padding:22px 15px}
+}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="lights"></div>
+<div id="fireworks"></div>
+
+<div id="intro"><div id="count">10</div><div id="curtain"></div></div>
+
+<section class="scene active" id="scene0">
+<h1 class="type">HAPPY NEW YEAR 2027!</h1>
+<h2 class="type">A New Chapter Begins ✨</h2>
+<p class="type">A little surprise, a little happiness, and lots of beautiful wishes are waiting for you.</p>
+<button class="next" onclick="nextScene()">LET'S BEGIN ✨</button>
+</section>
+
+<section class="scene" id="scene1">
+<h2 class="type">One Year Ends...</h2>
+<p class="type">And a beautiful new beginning is waiting for us.</p>
+<div class="year" id="year"><span>202</span><span class="year-slot"><span id="six">6</span><span id="seven">7</span></span></div>
+<p class="type">Goodbye 2026. Welcome 2027!</p>
+<button class="next" onclick="nextScene()">NEXT ✨</button>
+</section>
+
+<section class="scene" id="scene2">
+<h1 class="type glow">THE SKY IS CELEBRATING!</h1>
+<p class="type">May this new year bring countless reasons to smile.</p>
+<p class="type">Look up! The sky has a surprise for you. 🎆</p>
+<button class="next" onclick="nextScene()">NEXT 🎇</button>
+</section>
+
+<section class="scene" id="scene3">
+<h2 class="type">A Little Message For You 💌</h2>
+<p class="type">Someone is sending you some New Year wishes...</p>
+<div class="phone">
+<div class="phone-top"><div class="avatar">♡</div><div><div class="phone-name">New Year Wishes</div><div class="phone-status">● Online</div></div></div>
+<div class="chat-area">
+<div class="chat-bubble" id="chat1">Hey! Just wanted to wish you a beautiful New Year. ✨<span class="chat-time">12:00 AM</span></div>
+<div class="chat-bubble" id="chat2">May your days be filled with peace, laughter and lovely surprises. 💗<span class="chat-time">12:01 AM</span></div>
+<div class="chat-bubble" id="chat3">Keep shining and never stop believing in beautiful beginnings! 🌙<span class="chat-time">12:02 AM</span></div>
+</div>
+<div class="phone-bottom">✧ New Year wishes delivered</div>
+</div>
+<button class="next" onclick="nextScene()">NEXT 💗</button>
+</section>
+
+<section class="scene" id="scene4">
+<h2 class="type">A Little Blessing 🌙</h2>
+<p class="type">Scratch the card with your finger or mouse to reveal your surprise.</p>
+<div class="scratch-wrap">
+<div class="scratch-message">May Allah bless you with happiness, peace, good health and success. May He protect you always. Ameen.</div>
+<canvas id="scratch"></canvas>
+</div>
+<p class="type">A beautiful wish, just for you. 🤍</p>
+<button class="next" onclick="nextScene()">NEXT 🌸</button>
+</section>
+
+<section class="scene" id="scene5">
+<h2 class="type">Four More Special Duas 🤍</h2>
+<p class="type">May these beautiful prayers bring hope and happiness.</p>
+
+<div class="dua-box"><svg viewBox="0 0 570 145" preserveAspectRatio="none"><rect x="2" y="2" width="566" height="141" rx="18"/></svg><div class="dua-text">May Allah fill your heart with peace, your home with happiness, and your life with endless blessings. Ameen.</div></div>
+
+<div class="dua-box"><svg viewBox="0 0 570 145" preserveAspectRatio="none"><rect x="2" y="2" width="566" height="141" rx="18"/></svg><div class="dua-text">May Allah guide you towards what is best, make every difficulty easier, and grant you success in this life and the next. Ameen.</div></div>
+
+<div class="dua-box"><svg viewBox="0 0 570 145" preserveAspectRatio="none"><rect x="2" y="2" width="566" height="141" rx="18"/></svg><div class="dua-text">May Allah protect you from every worry, surround you with good people, and keep your heart content. Ameen.</div></div>
+
+<div class="dua-box"><svg viewBox="0 0 570 145" preserveAspectRatio="none"><rect x="2" y="2" width="566" height="141" rx="18"/></svg><div class="dua-text">May Allah bless your efforts, accept your prayers, and open doors of goodness and opportunity for you. Ameen.</div></div>
+
+<button class="next" onclick="nextScene()">NEXT 🤍</button>
+</section>
+
+<section class="scene" id="scene6">
+<h2 class="type">A Special Letter 💌</h2>
+<div class="letter">
+<h2 class="type" style="color:#9c3476">Dear You,</h2>
+<p class="type">A new year is not just a change in the calendar. It is another chance to learn, grow, smile and make beautiful memories.</p>
+<p class="type">May you always find courage when things are difficult, kindness in every moment, and hope in every new beginning.</p>
+<p class="type">Keep being wonderful. Your story has so many beautiful pages ahead. ✨</p>
+<p class="type">With lots of good wishes 💗</p>
+</div>
+<button class="next" onclick="nextScene()">ONE LAST SURPRISE ✨</button>
+</section>
+
+<section class="scene" id="scene7">
+<h1 class="type glow">WELCOME, 2027! 🎉</h1>
+<h2 class="type">May It Be Your Most Beautiful Year Yet</h2>
+<p class="type">May every sunrise bring fresh hope, every day bring a reason to smile, and every night bring peace.</p>
+
+<div class="heart-area" id="finalHeart">
+<svg class="heart-svg" viewBox="0 0 320 290">
+<path class="heart-fill" id="heartFill"/>
+<path class="heart-outline" id="heartOutline"/>
+<path class="heart-shine" id="heartShine"/>
+</svg>
+</div>
+
+<p class="type">Sending you a heart full of happiness. 💗</p>
+<button class="next" onclick="restart()">REPLAY THE SURPRISE ↻</button>
+</section>
+
+<script>
+const scenes=[...document.querySelectorAll(".scene")];
+let current=0,typingTimers=[],chatTimers=[],scratchReady=false;
+
+function clearTimers(){
+ typingTimers.forEach(clearTimeout);typingTimers=[];
+ chatTimers.forEach(clearTimeout);chatTimers=[];
+}
+function typeElement(el,callback){
+ const full=el.dataset.fullText||el.textContent.trim();
+ el.dataset.fullText=full;el.textContent="";el.classList.add("typing");
+ let i=0;
+ function tick(){
+  if(i<full.length){el.textContent+=full.charAt(i++);typingTimers.push(setTimeout(tick,27))}
+  else if(callback)callback();
+ }
+ tick();
+}
+function typeSequence(elements,done){
+ let i=0;
+ function next(){if(i>=elements.length){if(done)done();return}typeElement(elements[i++],next)}
+ next();
+}
+function prepareScene(scene){
+ scene.querySelectorAll(".type").forEach(el=>{
+  if(!el.dataset.fullText)el.dataset.fullText=el.textContent.trim();
+  el.textContent="";el.classList.remove("typing");
+ });
+}
+function showScene(index){
+ clearTimers();
+ scenes.forEach(s=>s.classList.remove("active"));
+ current=index;
+ const scene=scenes[index];scene.classList.add("active");
+ prepareScene(scene);
+
+ if(index===1){
+  typeSequence([...scene.querySelectorAll(".type")],()=>setTimeout(()=>document.getElementById("year").classList.add("changed"),350));
+  return;
+ }
+ if(index===3){
+  typeSequence([...scene.querySelectorAll(".type")],()=>{
+   [1,2,3].forEach((n,i)=>chatTimers.push(setTimeout(()=>document.getElementById("chat"+n).classList.add("show"),700+i*1150)));
+  });
+  return;
+ }
+ if(index===4){typeSequence([...scene.querySelectorAll(".type")]);setupScratch();return}
+ if(index===5){
+  const headings=[...scene.querySelectorAll(".type")];
+  const boxes=[...scene.querySelectorAll(".dua-box")];
+  const duas=[...scene.querySelectorAll(".dua-text")];
+  boxes.forEach(b=>b.classList.remove("draw"));
+  duas.forEach(d=>{if(!d.dataset.fullText)d.dataset.fullText=d.textContent.trim();d.textContent="";d.classList.remove("typing")});
+  typeSequence(headings,()=>{
+   boxes.forEach((b,i)=>setTimeout(()=>b.classList.add("draw"),i*550));
+   setTimeout(()=>typeSequence(duas),3400);
+  });
+  return;
+ }
+ if(index===7){
+  typeSequence([...scene.querySelectorAll(".type")],()=>{
+   setTimeout(()=>document.getElementById("finalHeart").classList.add("show"),500);
+  });
+  startFireworks();
+  return;
+ }
+ typeSequence([...scene.querySelectorAll(".type")]);
+}
+function nextScene(){if(current<scenes.length-1)showScene(current+1)}
+function restart(){location.reload()}
+
+/* Countdown */
+let number=10;
+const count=document.getElementById("count");
+const countdown=setInterval(()=>{
+ number--;count.textContent=number;
+ if(number<=0){
+  clearInterval(countdown);count.style.display="none";
+  document.getElementById("curtain").classList.add("open");
+  setTimeout(()=>{document.getElementById("intro").style.display="none";showScene(0)},2700);
+ }
+},1000);
+
+/* Lights */
+const lights=document.getElementById("lights");
+for(let i=0;i<24;i++){let b=document.createElement("div");b.className="bulb";lights.appendChild(b)}
+
+/* Fireworks */
+function startFireworks(){
+ const area=document.getElementById("fireworks");
+ const colors=["#ff5ebc","#ffe36e","#69eaff","#a98bff","#7dffb2"];
+ function burst(){
+  const x=Math.random()*innerWidth,y=80+Math.random()*innerHeight*.55;
+  for(let i=0;i<32;i++){
+   const s=document.createElement("i");s.className="spark";
+   const a=Math.PI*2*i/32,d=45+Math.random()*90;
+   s.style.left=x+"px";s.style.top=y+"px";
+   s.style.color=colors[Math.floor(Math.random()*colors.length)];
+   s.style.background="currentColor";
+   s.style.setProperty("--x",Math.cos(a)*d+"px");
+   s.style.setProperty("--y",Math.sin(a)*d+"px");
+   area.appendChild(s);setTimeout(()=>s.remove(),1300);
+  }
+ }
+ for(let i=0;i<5;i++)setTimeout(burst,i*400);
+ let loops=0;
+ const interval=setInterval(()=>{burst();if(++loops>=10)clearInterval(interval)},950);
+}
+
+/* Scratch card */
+function setupScratch(){
+ const canvas=document.getElementById("scratch");
+ if(scratchReady)return;scratchReady=true;
+ const ctx=canvas.getContext("2d");
+ const rect=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;
+ canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
+ ctx.scale(dpr,dpr);
+ const gradient=ctx.createLinearGradient(0,0,rect.width,rect.height);
+ gradient.addColorStop(0,"#b85be0");gradient.addColorStop(1,"#51236e");
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,rect.width,rect.height);
+ ctx.fillStyle="#fff0b4";ctx.font="bold 20px Georgia";ctx.textAlign="center";
+ ctx.fillText("SCRATCH HERE ✨",rect.width/2,rect.height/2);
+ let drawing=false;
+ function erase(e){
+  if(!drawing)return;
+  const r=canvas.getBoundingClientRect();
+  ctx.globalCompositeOperation="destination-out";
+  ctx.beginPath();ctx.arc(e.clientX-r.left,e.clientY-r.top,23,0,Math.PI*2);ctx.fill();
+ }
+ canvas.addEventListener("pointerdown",e=>{drawing=true;erase(e)});
+ canvas.addEventListener("pointermove",erase);
+ window.addEventListener("pointerup",()=>drawing=false);
+}
+
+/* Create the classic turtle-style mathematical heart path */
+function makeHeartPath(scale,cx,cy){
+ let d="";
+ for(let i=0;i<=720;i++){
+  const t=(i/720)*Math.PI*2;
+  const x=16*Math.pow(Math.sin(t),3);
+  const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+  const px=cx+x*scale;
+  const py=cy-y*scale;
+  d+=(i===0?"M":"L")+px.toFixed(2)+" "+py.toFixed(2)+" ";
+ }
+ return d+"Z";
+}
+const heartPath=makeHeartPath(7.3,160,145);
+document.getElementById("heartOutline").setAttribute("d",heartPath);
+document.getElementById("heartFill").setAttribute("d",heartPath);
+document.getElementById("heartShine").setAttribute("d",heartPath);
+</script>
+</body>
+</html>
